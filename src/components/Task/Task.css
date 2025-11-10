@@ -1,0 +1,63 @@
+.task{
+    /* background-color: white;
+    border-radius: 5px;
+    box-shadow: rgb(0, 0, 0,0.16) 0px 1px 4px; */
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    
+    touch-action: none;
+    box-sizing: border-box;
+    padding: 10px;
+    position: relative;
+
+}
+.task1{
+    /* background-color: white;
+    border-radius: 5px;
+    box-shadow: rgb(0, 0, 0,0.16) 0px 1px 4px; */
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    
+    touch-action: none;
+    box-sizing: border-box;
+    padding: 10px;
+   border-bottom: 1px solid gray; 
+   position: relative;
+    
+    
+    
+}
+
+/* <div
+        style={{
+         display: "grid",
+    gridTemplateColumns: "repeat(8, 1fr)",
+          fontWeight: "bold",
+          background: "#efefef",
+          padding: "10px",
+          marginTop: "20px",
+          borderRadius: "6px",
+        }}
+      >
+        {tablerow.map((head) => (
+          <div key={head}>{head}</div>
+        ))}
+      </div> */
+
+.drag{
+    
+    width: 2%;
+}
+
+.cont
+{
+    
+    width: 98%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+
+}
