@@ -14,8 +14,11 @@
     "ajv-keywords": "^3.5.2",
     "lucide-react": "^0.552.0",
     "react": "^19.2.0",
+    "react-arborist": "^3.4.3",
     "react-dom": "^19.2.0",
+    "react-icons": "^5.5.0",
     "react-scripts": "5.0.1",
+    "react-treebeard": "^3.2.4",
     "sweetalert2": "^11.26.3",
     "web-vitals": "^2.1.4"
   },

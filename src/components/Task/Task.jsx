@@ -5,7 +5,6 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react"; // 👈 drag icon (you can use any icon)
 import Swal from "sweetalert2";
 export const Task = ({
-  
   id,
   ConditionSetId,
   RuleId,
@@ -19,8 +18,6 @@ export const Task = ({
   handleEditRule,
   columnId,
   handleDeleteRule
-
-
 }) => {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id });
 
@@ -37,10 +34,15 @@ export const Task = ({
   style={style}
   className={column === "rule" ? "task" : "task1"}
 >
-      {/* 👇 Only this icon will activate drag */}
-      <div  style={{position : "absolute",left : "-12px",bottom : "6px"}} {...attributes} {...listeners}>
+      
+      {
+        column !== "rule" && (
+          <div  style={{position : "absolute",left : "-4px",bottom : "6px", cursor: "grab" }} {...attributes} {...listeners}>
         <GripVertical size={16} />
       </div>
+
+        )
+      }
 
       <div>{ConditionSetId}</div>
       <div>{RuleId}</div>
@@ -52,8 +54,10 @@ export const Task = ({
       <div>{Actions}</div>
 
      <div className="actions">
-    <button className="edit-btn" onClick={() => handleEditRule(columnId,id)}>Edit</button>
-    <button className="delete-btn" onClick={() => handleDeleteRule(columnId,id)}>Delete</button>
+    <button className="edit-btn" onPointerDown={(e) => e.stopPropagation()}
+ onClick={() => handleEditRule(columnId,id)}>Edit</button>
+    <button className="delete-btn" onPointerDown={(e) => e.stopPropagation()}
+ onClick={() => handleDeleteRule(columnId,id)}>Delete</button>
   </div>
 
   <style>

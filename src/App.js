@@ -1,6 +1,10 @@
 import React, { useState,useEffect } from "react";
 import { DndContext, closestCenter } from "@dnd-kit/core";
 import Swal from "sweetalert2";
+import { MdKeyboardArrowRight } from "react-icons/md";
+import { MdOutlineKeyboardArrowDown } from "react-icons/md";
+import { MdEdit, MdDelete } from "react-icons/md";
+import { FaPlus } from "react-icons/fa6";
 import {
   SortableContext,
   arrayMove,
@@ -8,38 +12,13 @@ import {
 } from "@dnd-kit/sortable";
 import { Input } from "./components/Input/Input";
 import { Column } from "./components/Column/Column";
-
+import { Tree } from "react-arborist";
 export default function App() {
   const [columns, setColumns] = useState([]);
-  const [globalId, setGlobalId] = useState(1); // 👈 for unique ConditionSetId across all rules
-  // const [value1,setvalue1] = useState("");
-  // const [valueArray,setvalueArray] = useState([]);
-
-
-//   useEffect(() => {
-//   if (!value1) return;
-
-//   const field = encodeURIComponent(value1);
-
-//   fetch(`http://localhost:4000/values/${field}`)
-//     .then((res) => res.json())
-//     .then((result) => {
-//       console.log("field" , field)
-//       console.log("Fetched result:", result);
-//       // ✅ Only assign array
-//       if (Array.isArray(result)) {
-//         Store.selectedArray = result;
-//       } else if (result && Array.isArray(result.values)) {
-//         Store.selectedArray = result.values; // handle {values: [...]} case
-//       } else {
-//         Store.selectedArray = [];
-//       }
-//     })
-//     .catch((err) => console.error("❌ Fetch error:", err));
-// }, [value]);
-
-
-  // 🧩 Table headers (only once)
+  const [globalId, setGlobalId] = useState(1); 
+  const [hoverId, setHoverId] = useState(null);
+ const studentList = ["Sample1", "Sample2", "Sample3", "Sample4"];
+ const ruleOrGroup = ["Rule","Group"];
   const tablerow = [
     "ConditionSetId",
     "RuleId",
@@ -51,6 +30,194 @@ export default function App() {
     "Action",
   ];
 
+   const [selectedNode, setSelectedNode] = useState(null);
+  const [popupOpen, setPopupOpen] = useState(false);
+   const [treeData, setTreeData] = useState([]);
+
+
+  // Add Parent
+  const handleAddParent = () => {
+    const newParent = {
+      id: Date.now().toString(),
+      name: "Parent",
+      children: [],
+      isOpen: true,
+      level : 0,
+    };
+    setTreeData([...treeData, newParent]);
+  };
+
+  // Node click → open popup
+  const handleNodeClick = (node) => {
+    
+    setSelectedNode(node);
+    setPopupOpen(true);
+  };
+
+  const ruleOrGroupSelect = (value) => {
+    if(value === "Rule")
+    {
+      setPopupOpen(false);
+      handleSubmit("rule")
+
+    }
+    else if(value === "Group")
+    {
+      setPopupOpen(false);
+     handleAddGroup()
+    }
+  }
+
+  // Toggle expand/collapse
+  const toggleNode = (id) => {
+    const update = (nodes) =>
+      nodes.map((n) => {
+        if (n.id === id) return { ...n, isOpen: !n.isOpen };
+        return { ...n, children: update(n.children) };
+      });
+
+    setTreeData(update(treeData));
+  };
+
+  // Popup: add child
+  const handlePopupSelect = (label) => {
+
+    if (!selectedNode) return;
+
+    // Stop adding children to level 2
+    if (selectedNode.level === 2) {
+      setPopupOpen(false);
+      return;
+    }
+    
+    const newChild = {
+      id: Date.now().toString(),
+      name: label,
+      children: [],
+      isOpen: true,
+      level: selectedNode.level + 1,
+    };
+
+    const addChild = (nodes) =>
+      nodes.map((n) => {
+        if (n.id === selectedNode.id) {
+          return { ...n, children: [...n.children, newChild] };
+        }
+        return { ...n, children: addChild(n.children) };
+      });
+
+    setTreeData(addChild(treeData));
+    setPopupOpen(false);
+  };
+
+  const renderTree = (nodes, level = 0) =>
+    nodes.map((node, index) => (
+      <div key={node.id} style={{ marginLeft: level * 10, position: "relative",cursor : "pointer" }}>
+
+        {/* Vertical Line */}
+        {level > 0 && (
+          <div
+            style={{
+              position: "absolute",
+              left: -10,
+              top: 0,
+              bottom: 0,
+              width: "1px",
+              background: "#555"
+            }}
+          ></div>
+        )}
+
+        
+        {/* Node row */}
+        <div
+         onMouseEnter={() => setHoverId(node.id)}
+          onMouseLeave={() => setHoverId(null)}
+          style={{display : "flex",padding : "5px"}}
+        >
+          {/* Arrow */}
+         
+            <span onClick={() => toggleNode(node.id)}>
+              {node.isOpen ? <MdOutlineKeyboardArrowDown /> : <MdKeyboardArrowRight />}
+            </span>
+          
+
+          {/* Node Name */}
+          <span onClick={() => handleNodeClick(node)}>{node.name}</span>
+
+           {hoverId === node.id && (
+          <div
+            style={{
+              display: "flex",
+              gap: "4px",
+              
+              alignItems: "center",
+              width : "100px",
+              position : "absolute",
+              left : "100px",
+              top : "2px"
+              
+              
+            }}
+          >
+            <button
+              style={{
+                width: "28px",
+                height: "28px",
+                borderRadius: "50%",
+                border: "none",
+                background: "orange",
+                cursor: "pointer",
+                color : "black",
+                
+              }}
+            >
+              <MdDelete />
+            </button>
+
+            <button
+              style={{
+                width: "28px",
+                height: "28px",
+                borderRadius: "50%",
+                border: "none",
+                background: "yellow",
+                cursor: "pointer",
+                color : "black",
+               justifyContent : "center"
+              }}
+            >
+              <MdEdit />
+            </button>
+
+            <button
+              style={{
+                width: "28px",
+                height: "28px",
+                borderRadius: "50%",
+                border: "none",
+                background: "green",
+                color : "black",
+                cursor: "pointer",
+              }}
+            >
+              <FaPlus />
+            </button>
+          </div>
+        )}
+        </div>
+
+
+
+        
+       
+
+        {/* Children */}
+        {node.isOpen && renderTree(node.children, level + 1)}
+      </div>
+    ));
+
+  
 
   const handleDeleteRule = async (columnId, taskId) => {
   const column = columns.find((col) => col.id === columnId);
@@ -445,6 +612,90 @@ export default function App() {
   }
 };
 
+const deleteGroup = async (columnId) => {
+  // 🔔 Confirm before deleting
+  const result = await Swal.fire({
+    title: `Delete Group "?`,
+    text: "This action will remove the entire group and its rules.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#ef4444",
+    cancelButtonColor: "#64748b",
+    confirmButtonText: "Yes, delete it!",
+    cancelButtonText: "Cancel",
+  });
+
+  if (result.isConfirmed) {
+    // 🗑️ Remove the column by filtering it out
+    setColumns((prevColumns) => prevColumns.filter((col) => col.id !== columnId));
+
+    // ✅ Success message
+    Swal.fire({
+      title: "Deleted!",
+      text: `Group  has been deleted.`,
+      icon: "success",
+      confirmButtonColor: "#2563eb",
+    });
+  }
+};
+
+
+const handleAddGroup = async () => {
+  // 🧠 Ask user for the group name
+  const { value: groupName } = await Swal.fire({
+    title: `<div style="color:#1e293b; font-weight:700; font-size:1.3rem;">Create New Group</div>`,
+    input: "text",
+    inputLabel: "Enter Group Name",
+    inputPlaceholder: "e.g. Price Rules or Discount Logic",
+    showCancelButton: true,
+    confirmButtonText: "Create",
+    cancelButtonText: "Cancel",
+    confirmButtonColor: "#2563eb",
+    cancelButtonColor: "#64748b",
+    inputValidator: (value) => {
+      if (!value) {
+        return "Please enter a group name!";
+      }
+      if (value.trim().length < 3) {
+        return "Group name should have at least 3 characters!";
+      }
+    },
+  });
+
+  if (groupName) {
+    // 🧩 Create a new column with that group name
+    const newColumn = {
+      id: `column-${columns.length + 1}`, // unique id
+      type: "group",
+      name: groupName.trim(),
+      collopsed : false,
+      tasks: [
+        {
+            id: `task-${globalId}`,
+            ConditionSetId: `ConditionSetId${globalId}`,
+            RuleId: `RuleId${globalId}`,
+            ConditionId: `ConditionId${globalId}`,
+            SelectAttribute: "33",
+            Condition: "33",
+            SelectValue: "33",
+            Flag: "33",
+            Actions: "33",
+            
+          },
+      ], // no rules initially
+    };
+
+    setColumns([...columns, newColumn]);
+    setGlobalId((id) => id + 1);
+    // ✅ Success popup
+    Swal.fire({
+      title: "Group Created!",
+      text: `Group "${groupName}" has been added successfully.`,
+      icon: "success",
+      confirmButtonColor: "#2563eb",
+    });
+  }
+};
 
 
 
@@ -454,12 +705,12 @@ export default function App() {
       setColumns((prev) => [
         ...prev,
         {
-          id: prev.length + 1,
+          id: `column-${prev.length + 1}`,
           type: "rule",
           name: `Rule ${prev.length + 1}`,
           tasks: [
             {
-              id: globalId,
+              id: `task-${globalId}`,
               ConditionSetId: `ConditionSetId${globalId}`,
               RuleId: `RuleId${globalId}`,
               ConditionId: `ConditionId${globalId}`,
@@ -474,38 +725,48 @@ export default function App() {
         },
       ]);
       setGlobalId((id) => id + 1);
-    } else if (value === "group") {
-      const newGroup = {
-        id: columns.length + 1,
-        type: "group",
-        name: `Group ${columns.length + 1}`,
-        tasks: [
-          {
-            id: globalId,
-            ConditionSetId: `ConditionSetId${globalId}`,
-            RuleId: `RuleId${globalId}`,
-            ConditionId: `ConditionId${globalId}`,
-            SelectAttribute: "33",
-            Condition: "33",
-            SelectValue: "33",
-            Flag: "33",
-            Actions: "33",
-            ruleorgroup: "rule",
-          },
-        ],
-      };
-      setColumns((prev) => [...prev, newGroup]);
-      setGlobalId((id) => id + 1);
-    }
+     } 
   };
+
+   const handleSelect = (node) => {
+    if (!node || !node.data) return; // prevent error
+    console.log("Clicked:", node.data.name);
+  };
+
+//   const treeData = [
+//   {
+//     id: "1",
+//     name: "Parent A",
+//     children: [
+//       { id: "1-1", name: "Child A1" },
+//       { id: "1-2", name: "Child A2" }
+//     ]
+//   },
+//   {
+//     id: "2",
+//     name: "Parent B",
+//     children: [
+//       { id: "2-1", name: "Child B1" }
+//     ]
+//   }
+// ];
+// const [data, setData] = useState(treeData);
+//   const handleToggle = (node) => {
+//     if (!node || !node.data) return; // prevent error
+//     console.log(
+//       node.data.name,
+//       node.isOpen ? "expanded" : "collapsed"
+//     );
+//   };
 
   // ➕ Add new rule inside specific group
   const addRuleInsideGroup = (groupId) => {
+    
     setColumns((prev) =>
       prev.map((col) => {
         if (col.id === groupId && col.type === "group") {
           const newRule = {
-            id: globalId,
+            id: `task-${globalId}`,
             ConditionSetId: `ConditionSetId${globalId}`,
             RuleId: `RuleId${globalId}`,
             ConditionId: `ConditionId${globalId}`,
@@ -525,10 +786,32 @@ export default function App() {
   };
 
   // 🧱 Drag handling
-  const handleDragEnd = (event) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
+ const handleDragEnd = (event) => {
+  const { active, over } = event;
+  if (!over || active.id === over.id) return;
 
+
+   const activeId = String(active.id);
+  const overId = String(over.id);
+
+ 
+
+  // 🧠 Check what is being dragged
+  const isColumnDrag = activeId.startsWith("column-");
+  const isTaskDrag = activeId.startsWith("task-");
+
+  if (isColumnDrag) {
+    // 🧱 Move entire column
+    setColumns((prev) => {
+      const oldIndex = prev.findIndex((c) => c.id === active.id);
+      const newIndex = prev.findIndex((c) => c.id === over.id);
+      return arrayMove(prev, oldIndex, newIndex);
+    });
+    return;
+  }
+
+  if (isTaskDrag) {
+    // 🔧 Move rule inside a group only
     setColumns((prev) =>
       prev.map((col) => {
         const activeIndex = col.tasks.findIndex((t) => t.id === active.id);
@@ -540,13 +823,123 @@ export default function App() {
         return col;
       })
     );
+  }
+};
+
+  const toggleCollapse = (groupId) => {
+    setColumns((prev) =>
+      prev.map((col) =>
+        col.id === groupId ? { ...col, collapsed: !col.collapsed } : col
+      )
+    );
   };
 
   return (
-    <div style={{ padding: "20px" ,width: "80%",background: "#f2f2f3"}}>
-     
+    <div style={{width: "100%",display : "flex"}}>
+      <div style={{width : "20%",padding: "20px",position : "relative" }}>
 
-      <Input onSubmit={handleSubmit} />
+      <button onClick={handleAddParent}>Add Parent</button>
+      <div style={{ marginTop: 20 }}>{renderTree(treeData)}</div>
+
+      {/* Popup */}
+      {popupOpen && selectedNode.level <= 1 && (
+        <div
+          style={{
+            position: "absolute",
+            top: "40%",
+            left: "40%",
+            background: "white",
+            padding: 20,
+            border: "1px solid #ccc",
+            borderRadius: "8px",
+          }}
+        >
+
+          <div style={{ display: "flex", justifyContent: "flex-end"  }}>
+      <button
+        onClick={() => setPopupOpen(false)}
+        style={{
+          background: "red",
+          color: "white",
+          border: "none",
+          padding: "5px 10px",
+          borderRadius: "5px",
+          cursor: "pointer",
+        }}
+      >
+        X
+      </button>
+    </div>
+
+          {studentList.map((s) => (
+            <button
+              key={s}
+              onClick={() => handlePopupSelect(s)}
+              style={{
+                display: "block",
+                margin: "8px 0",
+                width: "100%",
+              }}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
+
+
+
+      {popupOpen && selectedNode.level > 1 && (
+        <div
+          style={{
+            position: "absolute",
+            top: "40%",
+            left: "40%",
+            background: "white",
+            padding: 20,
+            border: "1px solid #ccc",
+            borderRadius: "8px",
+          }}
+        >
+
+          <div style={{ display: "flex", justifyContent: "flex-end"  }}>
+      <button
+        onClick={() => setPopupOpen(false)}
+        style={{
+          background: "red",
+          color: "white",
+          border: "none",
+          padding: "5px 10px",
+          borderRadius: "5px",
+          cursor: "pointer",
+        }}
+      >
+        X
+      </button>
+    </div>
+        
+
+          {ruleOrGroup.map((s) => (
+            <button
+              key={s}
+              onClick={() => ruleOrGroupSelect(s)}
+              style={{
+                display: "block",
+                margin: "8px 0",
+                width: "100%",
+              }}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
+    
+
+  </div>
+     
+<div style={{ padding: "20px" ,width: "80%",background: "#f2f2f3"}}>
+
 
       {/* Table header - only once */}
       <div
@@ -565,7 +958,7 @@ export default function App() {
         ))}
       </div>
 
-      {/* Group Columns */}
+      
       <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <div
           style={{
@@ -575,22 +968,41 @@ export default function App() {
             marginTop: "20px",
           }}
         >
-          {columns.map((col) => (
-            <SortableContext
-              key={col.id}
-              items={col.tasks.map((t) => t.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              <Column
-                column={col}
-                addRuleInsideGroup={addRuleInsideGroup}
-                handleEditRule={handleEditRule}
-                handleDeleteRule={handleDeleteRule}
-              />
-            </SortableContext>
-          ))}
+          
+<SortableContext
+  items={columns.map((c) => c.id)}              
+  strategy={verticalListSortingStrategy}        
+>
+  {columns.map((col) => (
+    
+    <SortableContext
+      key={col.id}
+      items={col.tasks.map((t) => t.id)}
+      strategy={verticalListSortingStrategy}
+    >
+      <Column
+        key={col.id}
+        column={col}
+        setColumns={setColumns}
+        addRuleInsideGroup={addRuleInsideGroup}
+        handleEditRule={handleEditRule}
+        handleDeleteRule={handleDeleteRule}
+        handleAddGroup={handleAddGroup}
+        deleteGroup={deleteGroup}
+        toggleCollapse={toggleCollapse}
+      />
+    </SortableContext>
+  ))}
+</SortableContext>
+
+
         </div>
       </DndContext>
+
+</div>
+
+
+      
     </div>
   );
 }
