@@ -1,4 +1,4 @@
-import React from "react";
+
 import "./Column.css";
 import { Task } from "../Task/Task";
 import { GripVertical } from "lucide-react";
@@ -8,7 +8,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import Swal from "sweetalert2";
-export const Column = ({ column, addRuleInsideGroup,handleEditRule,handleDeleteRule={handleDeleteRule},deleteGroup ,toggleCollapse,setColumns }) => {
+export const Columndata = ({ column, addRuleInsideGroup,handleEditRule,handleDeleteRule={handleDeleteRule},deleteGroup ,toggleCollapse,setColumns }) => {
 
 const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({

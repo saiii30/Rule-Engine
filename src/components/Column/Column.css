@@ -104,4 +104,14 @@
   transform: scale(1.05);
   transition: transform 0.2s ease;
 }
-
+button {
+  padding: 6px 12px;
+  border: none;
+  background-color: #007bff;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:hover {
+  background-color: #0056b3;
+}
